@@ -3,7 +3,6 @@ Requires Python 3 and network access; no third-party packages.
 This checks HTTP and markup, not visual rendering.
 """
 import base64
-import re
 import urllib.request
 from html.parser import HTMLParser
 from urllib.parse import urljoin
@@ -29,17 +28,20 @@ def get(url):
             raise RuntimeError(f"HTTP {response.status}: {url}")
         return response.read(), response.geturl()
 
+def logo_bytes(src, base_url):
+    if src.startswith("data:"):
+        header, payload = src.split(",", 1)
+        assert header.lower() == "data:image/jpeg;base64", "Unexpected embedded logo format"
+        return base64.b64decode(payload, validate=True)
+    return get(urljoin(base_url, src))[0]
+
 def main():
     raw, final_url = get(URL)
     page = Home()
     page.feed(raw.decode("utf-8"))
     assert page.logo, "Official logo element missing"
-    src = page.logo["src"]
-    if src.startswith("data:"):
-        embedded = base64.b64decode(src.split(",", 1)[1], validate=True)
-    else:
-        embedded, _ = get(urljoin(final_url, src))
-    backup, _ = get(urljoin(final_url, page.logo["data-backup"]))
+    embedded = logo_bytes(page.logo["src"], final_url)
+    backup = logo_bytes(page.logo["data-backup"], final_url)
     assert embedded.startswith(b"\xff\xd8"), "Logo is not JPEG"
     assert embedded == backup, "Primary and backup logo differ"
     assert {"en", "zh", "es", "ar", "ja"} <= page.languages, "Language missing"
