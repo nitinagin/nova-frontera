@@ -133,6 +133,12 @@ header{background:#f8f6ef;border-bottom:1px solid #d6ded3}
 /* Prevent missing brand asset from displaying broken-image icon */
 .brand-original[hidden]{display:none!important}.brand-fallback:not([hidden]){display:block}.brand{gap:0}
 
+
+/* Logo visibility hardening — official artwork remains the primary source */
+.brand-original{display:block!important;width:52px!important;height:52px!important;max-width:52px!important;max-height:52px!important;object-fit:contain!important;flex:0 0 52px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px rgba(255,223,0,.35);}
+.brand-fallback{font-weight:600;letter-spacing:.08em;color:#fff;}
+@media(max-width:520px){.brand-original{width:44px!important;height:44px!important;max-width:44px!important;max-height:44px!important;flex-basis:44px;border-radius:7px}.brand-fallback{font-size:13px}}
+
 /* Nova Frontera Brazil-inspired CI — first preview */
 :root{--green:#009B3A;--deep:#002776;--cream:#fffdf1;--line:#d9e5cd;--ink:#002776;--gold:#FFDF00}
 body{background:#fffdf1;color:#002776}
